@@ -2,7 +2,7 @@
 // Everything is canvas shapes, so the game ships with no image files.
 
 import { SHEET, SHOT_CALLS, STONE_RADIUS, TEAMS, VIEW } from "./config.js";
-import { countingStones, shotStone } from "./score.js";
+import { countingStones, shotStone, stakesLine } from "./score.js";
 
 const INK = "#eaf6f7";
 const DIM = "#9fc3cc";
@@ -15,6 +15,7 @@ export function drawScene(ctx, state) {
   if (state.phase === "aim" && state.preview) drawAimPreview(ctx, state);
   for (const stone of state.stones) if (stone.live) drawStone(ctx, stone, state);
   drawBrushers(ctx, state);
+  drawStakesRibbon(ctx, state);
   drawControlPanel(ctx, state);
   if (state.banner) drawBanner(ctx, state.banner);
 }
@@ -268,7 +269,7 @@ function drawBrushTrails(ctx, state) {
     if (!stone.trail || stone.trail.length < 2) continue;
     const active = state.sweeping && stone.id === state.activeStoneId;
     // Frosted brush trail: a wide pale swath with two broom lines in it.
-    for (const [width, style] of [[34, "rgba(53,196,181,0.30)"], [19, "rgba(255,255,255,0.55)"]]) {
+    for (const [width, style] of [[46, "rgba(14,124,134,0.42)"], [26, "rgba(255,255,255,0.72)"]]) {
       ctx.beginPath();
       stone.trail.forEach((p, i) => { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
       ctx.strokeStyle = style;
@@ -398,15 +399,18 @@ function drawBrushers(ctx, state) {
     ctx.fill();
     // Body, head and team scarf, seen from above-side.
     ctx.beginPath();
-    ctx.ellipse(bx, by + 10, 16, 21, 0, 0, Math.PI * 2);
+    ctx.ellipse(bx, by + 12, 21, 27, 0, 0, Math.PI * 2);
     ctx.fillStyle = team.ring;
     ctx.fill();
+    ctx.strokeStyle = "rgba(7,40,52,0.45)";
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
     ctx.beginPath();
-    ctx.arc(bx, by - 15, 11, 0, Math.PI * 2);
+    ctx.arc(bx, by - 19, 14, 0, Math.PI * 2);
     ctx.fillStyle = "#f2c9a0";
     ctx.fill();
     ctx.beginPath();
-    ctx.arc(bx, by - 18, 11, Math.PI, Math.PI * 2);
+    ctx.arc(bx, by - 22, 14, Math.PI, Math.PI * 2);
     ctx.fillStyle = team.handleLight;
     ctx.fill();
     ctx.strokeStyle = team.handleLight;
@@ -434,7 +438,7 @@ function drawControlPanel(ctx, state) {
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
   ctx.fillStyle = INK;
-  ctx.font = "700 24px Georgia, serif";
+  ctx.font = "700 28px Georgia, serif";
   ctx.fillText(state.message, 66, 612);
 
   // Shot call chips.
@@ -502,6 +506,27 @@ function drawCurlAndSweep(ctx, state) {
   roundRect(ctx, x, 692, 160 * Math.max(0, Math.min(1, state.stamina)), 8, 4);
   ctx.fillStyle = state.sweeping ? "#5eead4" : "#0e7c86";
   ctx.fill();
+}
+
+// One line across the empty ice saying what this stone decides. It sits
+// left of the house so it never covers a stone, and the type is big
+// enough to read when the screenshot shrinks to a thumbnail.
+function drawStakesRibbon(ctx, state) {
+  const line = stakesLine(state);
+  if (!line) return;
+  ctx.font = "700 29px Georgia, serif";
+  const w = ctx.measureText(line).width + 44;
+  const x = 84, y = 146;
+  roundRect(ctx, x, y, w, 48, 10);
+  ctx.fillStyle = "rgba(146,64,14,0.94)";
+  ctx.fill();
+  ctx.strokeStyle = "#fbbf24";
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+  ctx.fillStyle = "#fff7e0";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(line, x + w / 2, y + 25);
 }
 
 function drawBanner(ctx, banner) {

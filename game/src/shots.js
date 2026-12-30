@@ -24,11 +24,11 @@ function brushTrail(stone, fromX, bend) {
 
 export function stageShot(state, name) {
   if (name === "cover" || name === "takeout") {
-    state.end = 3;
-    state.score = { aurora: 4, harbour: 3 };
+    state.end = 4;
+    state.score = { aurora: 4, harbour: 4 };
     state.hammer = "aurora";
     state.turn = "aurora";
-    state.stonesLeft = { aurora: 2, harbour: 2 };
+    state.stonesLeft = { aurora: 1, harbour: 0 };
     state.stones = [
       placed("harbour", SHEET.teeX - 14, SHEET.teeY - 20, 0.7),
       placed("aurora", SHEET.teeX + 44, SHEET.teeY + 34, 2.1),
@@ -37,7 +37,7 @@ export function stageShot(state, name) {
       placed("harbour", SHEET.teeX - 176, SHEET.teeY - 6, 0.3), // centre guard
       placed("aurora", SHEET.teeX - 150, SHEET.teeY + 104, 1.9),
     ];
-    const sliding = placed("aurora", 668, SHEET.teeY + 52, 1.1);
+    const sliding = placed("aurora", 716, SHEET.teeY + 58, 1.1);
     sliding.vx = 235; sliding.vy = -26; sliding.spin = -1; sliding.moving = true;
     brushTrail(sliding, SHEET.hackX, -38);
     state.stones.push(sliding);
@@ -48,7 +48,7 @@ export function stageShot(state, name) {
     state.weight = 0.52;
     state.curlDir = -1;
     state.shotCall = "draw";
-    state.message = "Sweep! Bend it around the guard — hold SPACE";
+    state.message = "Sweep! Curl it round the guard, hold SPACE";
     state.frozen = true;
     return true;
   }

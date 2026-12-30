@@ -42,6 +42,39 @@ export function shotStone(stones) {
   return inPlay.length ? inPlay[0] : null;
 }
 
+// What the next stone decides, in plain words. Curling turns on the
+// last stone of an end: it can win the match, steal against the hammer,
+// or blank the end to keep the hammer. The ribbon on the sheet reads
+// this so a player always knows what a throw is worth.
+export function stakesLine(state) {
+  const counting = countingStones(state.stones);
+  const left = state.stonesLeft.aurora + state.stonesLeft.harbour;
+  const finalEnd = state.end >= state.endsTotal;
+  const diff = state.score.aurora - state.score.harbour;
+  const thrower = state.turn;
+  if (state.phase === "over") return null;
+  if (left <= 1) {
+    // Last stone of the end. Work out what scoring does to the match.
+    if (finalEnd && diff === 0) return "LAST STONE · SCORE AND WIN THE MATCH";
+    if (finalEnd && Math.abs(diff) === 1) {
+      const leader = diff > 0 ? "aurora" : "harbour";
+      return counting.team && counting.team !== leader
+        ? "LAST STONE · STEAL IT OR LOSE"
+        : "LAST STONE · ONE POINT TIES THE MATCH";
+    }
+    if (counting.team && counting.team !== state.hammer) {
+      return `LAST STONE · ${counting.team === "aurora" ? "AURORA" : "HARBOUR"} STEALS ${counting.points} IF IT HOLDS`;
+    }
+    return "LAST STONE · HAMMER DECIDES THE END";
+  }
+  if (left <= 3 && counting.team && counting.team !== state.hammer) {
+    return `${counting.team === "aurora" ? "AURORA" : "HARBOUR"} SITS SHOT AGAINST THE HAMMER`;
+  }
+  if (finalEnd && diff === 0) return "FINAL END · TIED · HAMMER THROWS LAST";
+  if (thrower === state.hammer && left <= 2) return "HAMMER IN HAND · TWO STONES LEFT";
+  return null;
+}
+
 export function isGuard(stone) {
   return stone.live && !inHouse(stone) &&
     stone.x > SHEET.hogFarX && stone.x < SHEET.teeX - SHEET.houseRadius + 30 &&
