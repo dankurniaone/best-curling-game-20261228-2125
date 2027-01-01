@@ -268,8 +268,10 @@ function drawBrushTrails(ctx, state) {
   for (const stone of state.stones) {
     if (!stone.trail || stone.trail.length < 2) continue;
     const active = state.sweeping && stone.id === state.activeStoneId;
-    // Frosted brush trail: a wide pale swath with two broom lines in it.
-    for (const [width, style] of [[46, "rgba(14,124,134,0.42)"], [26, "rgba(255,255,255,0.72)"]]) {
+    // Frosted brush trail: a teal swath with two broom lines in it.
+    // Contrast raised for round 3: the pale core used to wash the
+    // trail out at thumbnail size, and the trail is the sweeping proof.
+    for (const [width, style] of [[50, "rgba(14,124,134,0.55)"], [22, "rgba(255,255,255,0.45)"]]) {
       ctx.beginPath();
       stone.trail.forEach((p, i) => { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
       ctx.strokeStyle = style;
@@ -283,8 +285,8 @@ function drawBrushTrails(ctx, state) {
       stone.trail.forEach((p, i) => {
         if (i === 0) ctx.moveTo(p.x, p.y + off); else ctx.lineTo(p.x, p.y + off);
       });
-      ctx.strokeStyle = active ? "rgba(9,90,102,0.75)" : "rgba(70,120,140,0.5)";
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = active ? "rgba(7,74,86,0.9)" : "rgba(70,120,140,0.55)";
+      ctx.lineWidth = 4.5;
       ctx.stroke();
     }
   }
@@ -386,17 +388,44 @@ function drawBrushers(ctx, state) {
     const bx = stone.x + fx * 40 + px * side * 36;
     const by = stone.y + fy * 40 + py * side * 36;
     const sweepSwing = state.sweeping ? Math.sin(state.time * 16 + side) * 9 : 0;
-    // Broom first, head on the ice ahead of the stone.
-    ctx.strokeStyle = "#7c4a21";
+    // Broom first, head on the ice ahead of the stone. Amber head and a
+    // dark-edged handle so the sweeping reads at thumbnail size; the
+    // team-coloured head used to vanish against the body.
+    const headX = stone.x + fx * 40 + px * side * 15;
+    const headY = stone.y + fy * 40 + py * side * 15 + sweepSwing * 0.4;
+    // Handle starts at the body's front edge so a wood segment stays
+    // visible between body and head instead of hiding under the body.
+    const gripX = bx + fx * 15, gripY = by - 6 + fy * 15;
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "rgba(7,40,52,0.6)";
+    ctx.lineWidth = 11;
+    ctx.beginPath();
+    ctx.moveTo(gripX, gripY);
+    ctx.lineTo(headX, headY);
+    ctx.stroke();
+    ctx.strokeStyle = "#b07a3f";
     ctx.lineWidth = 6;
     ctx.beginPath();
-    ctx.moveTo(bx, by - 8);
-    ctx.lineTo(stone.x + fx * 30 + px * side * 8, stone.y + fy * 30 + py * side * 8 + sweepSwing * 0.4);
+    ctx.moveTo(gripX, gripY);
+    ctx.lineTo(headX, headY);
     ctx.stroke();
-    ctx.fillStyle = team.handle;
+    ctx.fillStyle = "#d97706";
     ctx.beginPath();
-    ctx.ellipse(stone.x + fx * 32 + px * side * 8, stone.y + fy * 32 + py * side * 8 + sweepSwing * 0.4, 16, 8, Math.atan2(fy, fx), 0, Math.PI * 2);
+    ctx.ellipse(headX, headY, 23, 11, Math.atan2(fy, fx), 0, Math.PI * 2);
     ctx.fill();
+    ctx.strokeStyle = "rgba(7,40,52,0.65)";
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    // Bristle ticks on the ice side of the head.
+    ctx.strokeStyle = "#92400e";
+    ctx.lineWidth = 3;
+    for (let t = -2; t <= 2; t++) {
+      const tx = headX + px * t * 7, ty = headY + py * t * 7;
+      ctx.beginPath();
+      ctx.moveTo(tx, ty);
+      ctx.lineTo(tx + fx * 9, ty + fy * 9);
+      ctx.stroke();
+    }
     // Body, head and team scarf, seen from above-side.
     ctx.beginPath();
     ctx.ellipse(bx, by + 12, 21, 27, 0, 0, Math.PI * 2);

@@ -4,7 +4,7 @@
 ![rank](https://make.fun/badge/best-curling-game-20261228-2125/dankurniaone/best-curling-game-20261228-2125/rank.svg)
 ![reward](https://make.fun/badge/best-curling-game-20261228-2125/dankurniaone/best-curling-game-20261228-2125/reward.svg)
 
-Entry for the [make.fun best curling game bounty](https://make.fun/c/best-curling-game-20261228-2125).
+Entry for the [make.fun best curling game bounty](https://make.fun/bounty/best-curling-game-20261228-2125).
 
 A curling match on a harbour rink at night, aurora overhead. You skip
 Aurora against Bram's Harbour over four ends, six stones each. Call a
